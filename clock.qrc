@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/">
         <file>icon.png</file>
+        <file>timer.wav</file>
     </qresource>
 </RCC>

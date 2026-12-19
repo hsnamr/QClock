@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Clock
+Comment=Clock with countdown timer and world clocks
+Exec=qclock
+Icon=qclock
+Terminal=false
+Categories=Utility;Clock;
+StartupNotify=true

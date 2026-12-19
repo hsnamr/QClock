@@ -58,6 +58,11 @@
        <string>White</string>
       </property>
      </item>
+     <item>
+      <property name="text">
+       <string>Default</string>
+      </property>
+     </item>
     </widget>
    </item>
    <item row="1" column="0">
@@ -79,6 +84,20 @@
        <string>24 Hour</string>
       </property>
      </item>
+    </widget>
+   </item>
+   <item row="2" column="0">
+    <widget class="QLabel" name="secondsLabel">
+     <property name="text">
+      <string>Seconds</string>
+     </property>
+    </widget>
+   </item>
+   <item row="2" column="1">
+    <widget class="QCheckBox" name="showSecondsCheckBox">
+     <property name="text">
+      <string>Show seconds</string>
+     </property>
     </widget>
    </item>
    <item row="3" column="0">

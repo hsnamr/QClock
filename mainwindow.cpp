@@ -1,15 +1,37 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "prefrences.h"
+#include "countdowntimer.h"
+#include "timerwidget.h"
+#include "worldclockwidget.h"
+#include "soundplayer.h"
 
-#include<QTimer>
-#include<QTime>
-#include<QPoint>
-#include<QMouseEvent>
+#include<QAction>
+#include<QApplication>
+#include<QCloseEvent>
+#include<QFont>
+#include<QIcon>
 #include<QMenu>
+#include<QMenuBar>
 #include<QSettings>
+#include<QTime>
+#include<QTimer>
 
-#include<QDebug>
+namespace {
+QColor colourFromIndex(int colour)
+{
+    switch (colour) {
+        case 0: return Qt::black;
+        case 1: return Qt::red;
+        case 2: return Qt::blue;
+        case 3: return Qt::green;
+        case 4: return Qt::yellow;
+        case 5: return QColor(62, 0, 174);
+        case 6: return Qt::white;
+        default: return QApplication::palette().color(QPalette::WindowText);
+    }
+}
+}
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -17,35 +39,42 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    ui->centralwidget->layout()->setContentsMargins(0,0,0,0);
-    this->layout()->setContentsMargins(0,0,0,0);
-    this->layout()->setSizeConstraint(QLayout::SetMinimumSize);
+    setWindowIcon(QIcon(QStringLiteral(":/icon.png")));
 
-    //load settings
     QSettings settings;
-    restoreGeometry(settings.value("MainGeometry").toByteArray());
-    restoreState(settings.value("MainState").toByteArray());
+    restoreGeometry(settings.value(QStringLiteral("WindowGeometry")).toByteArray());
 
-    //set Flags
-    setWindowFlag(Qt::WindowStaysOnTopHint);
-    setWindowFlag(Qt::Tool);
-    setWindowFlag(Qt::FramelessWindowHint);
-    //make window transparent
-    setAttribute(Qt::WA_TranslucentBackground);
+    createMenus();
+
+    m_worldClock = new WorldClockWidget(this);
+    ui->clockLayout->addWidget(m_worldClock);
+
+    m_countdown = new CountdownTimer(this);
+    m_timerWidget = new TimerWidget(m_countdown, this);
+    ui->tabWidget->addTab(m_timerWidget, tr("Timer"));
+
+    connect(m_countdown, &CountdownTimer::finished, this, [this]() {
+        QSettings settings;
+        if (settings.value(QStringLiteral("PlaySound"), true).toBool())
+            SoundPlayer::playTimerFinished();
+
+        if (trayicon) {
+            trayicon->showMessage(tr("Timer finished"),
+                                  tr("Time's up!"),
+                                  QSystemTrayIcon::Information,
+                                  5000);
+        }
+        QApplication::alert(this);
+    });
 
     createTrayMenu();
     updatePreferences();
 
-    //connection for our custom context menu
-    connect(this, &MainWindow::customContextMenuRequested,
-            this, &MainWindow::showContextMenu);
-
     QTimer *timer = new QTimer(this);
     connect(timer, &QTimer::timeout, this, &MainWindow::updateTime);
-    timer->start(1000);
+    timer->start(250);
 
     updateTime();
-
 }
 
 MainWindow::~MainWindow()
@@ -53,118 +82,116 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
+void MainWindow::createMenus()
+{
+    QMenu *fileMenu = menuBar()->addMenu(tr("&File"));
+    QAction *quitAction = fileMenu->addAction(tr("&Quit"));
+    connect(quitAction, &QAction::triggered, this, &MainWindow::close);
+
+    QMenu *settingsMenu = menuBar()->addMenu(tr("&Settings"));
+    QAction *prefsAction = settingsMenu->addAction(tr("&Preferences..."));
+    connect(prefsAction, &QAction::triggered, this, &MainWindow::showPreferences);
+}
+
 void MainWindow::createTrayMenu()
 {
     //add tray icon
-    QIcon icon(":/icon.png");
+    QIcon icon(QStringLiteral(":/icon.png"));
     trayicon = new QSystemTrayIcon(this);
     trayicon->setIcon(icon);
     //tray icon menu
     trayIconMenu = new QMenu(this);
     //create the actions
+    QAction *timerAction = new QAction(tr("&Timer..."), this);
+    connect(timerAction, &QAction::triggered, this, &MainWindow::showTimer);
     QAction *minimizeAction = new QAction(tr("Mi&nimize"), this);
     connect(minimizeAction, &QAction::triggered, this, &MainWindow::hide);
     QAction *showAction= new QAction(tr("&Show"), this);
-    connect(showAction, &QAction::triggered, this, &MainWindow::show);
+    connect(showAction, &QAction::triggered, this, [this]() {
+        show();
+        raise();
+        activateWindow();
+    });
+    QAction *prefsAction = new QAction(tr("&Preferences..."), this);
+    connect(prefsAction, &QAction::triggered, this, &MainWindow::showPreferences);
     QAction *quitAction= new QAction(tr("&Quit"), this);
     connect(quitAction, &QAction::triggered, qApp, &QCoreApplication::quit);
     //add the actions to tray menu
+    trayIconMenu->addAction(timerAction);
+    trayIconMenu->addSeparator();
     trayIconMenu->addAction(minimizeAction);
     trayIconMenu->addAction(showAction);
+    trayIconMenu->addAction(prefsAction);
+    trayIconMenu->addSeparator();
     trayIconMenu->addAction(quitAction);
     //add them to the tray
     trayicon->setContextMenu(trayIconMenu);
     trayicon->show();
-
 }
 
 void MainWindow::updateTime()
 {
-    QDateTime dt = QDateTime::currentDateTime();
-    QTime currentTime = dt.time();
-    QString currentTimeString;
+    QTime currentTime = QTime::currentTime();
     QSettings s;
 
-    int timeformat = s.value("TimeFormat").toInt();
-    if(timeformat == 0)
-        currentTimeString = currentTime.toString("hh:mm AP");
-    else
-        currentTimeString = currentTime.toString("hh:mm");
+    int timeformat = s.value(QStringLiteral("TimeFormat"), 1).toInt();
+    const bool showSeconds = s.value(QStringLiteral("ShowSeconds"), false).toBool();
 
-   // qDebug() << currentTime.toString("hh:mm ap");
-    if(currentTime.second() %2 == 0)
-        currentTimeString[2] = ' ';
+    QString format;
+    if (timeformat == 0)
+        format = showSeconds ? QStringLiteral("hh:mm:ss AP") : QStringLiteral("hh:mm AP");
+    else
+        format = showSeconds ? QStringLiteral("HH:mm:ss") : QStringLiteral("HH:mm");
+
+    QString currentTimeString = currentTime.toString(format);
+
+    if (!showSeconds && currentTime.second() % 2 == 0)
+        currentTimeString[2] = QLatin1Char(' ');
 
     ui->timeDisplay->setText(currentTimeString);
+
+    if (m_worldClock)
+        m_worldClock->refresh(timeformat, showSeconds);
 }
 
-void MainWindow::showContextMenu(const QPoint &pos)
+void MainWindow::showTimer()
 {
-    QMenu contextMenu;
-    contextMenu.addAction(QString("Quit"), this, SLOT(close()));
-    contextMenu.addAction(QString("Preferences"), this, SLOT(showPreferences()));
-    contextMenu.exec(mapToGlobal(pos));
-}
-
-void MainWindow::mouseReleaseEvent(QMouseEvent *event)
-{
-    if(event->button() == Qt::RightButton) {
-        emit customContextMenuRequested(event->pos());
-    } else {
-      QMainWindow::mouseReleaseEvent(event);
-    }
-}
-
-void MainWindow::mousePressEvent(QMouseEvent *e)
-{
-    //e->pos will return position of cursor relative to the current window
-    m_mousePos = e->pos();
-}
-
-void MainWindow::mouseMoveEvent(QMouseEvent *e)
-{
-    move(e->globalPos() - m_mousePos);
+    show();
+    raise();
+    activateWindow();
+    ui->tabWidget->setCurrentWidget(m_timerWidget);
 }
 
 void MainWindow::closeEvent(QCloseEvent *e)
 {
     QSettings settings;
-    settings.setValue("MainGeometry", saveGeometry());
-    settings.setValue("MainState", saveState());
+    settings.setValue(QStringLiteral("WindowGeometry"), saveGeometry());
     e->accept();
     qApp->quit();
 }
 
 void MainWindow::setColour(int colour)
 {
-    QPalette p = ui->timeDisplay->palette();
-    QColor color;
+    m_colourIndex = colour;
+    applyColours();
+}
 
-    switch (colour) {
-        case 0:
-            p.setColor(QPalette::Foreground, Qt::black);
-            break;
-        case 1:
-            p.setColor(QPalette::Foreground, Qt::red);
-            break;
-        case 2:
-            p.setColor(QPalette::Foreground, Qt::blue);
-            break;
-        case 3:
-            p.setColor(QPalette::Foreground, Qt::green);
-            break;
-        case 4:
-            p.setColor(QPalette::Foreground, Qt::yellow);
-            break;
-        case 5:
-            color = QColor::fromRgb(62, 0, 174, 100);
-            p.setColor(QPalette::Foreground, color);
-            break;
-        case 6:
-            p.setColor(QPalette::Foreground, Qt::white);
-    }
-    this->ui->timeDisplay->setPalette(p);
+void MainWindow::applyColours()
+{
+    QColor colour = colourFromIndex(m_colourIndex);
+    colour.setAlphaF(qBound(0, m_opacity, 100) / 100.0);
+
+    QPalette p = ui->timeDisplay->palette();
+    p.setColor(QPalette::WindowText, colour);
+    ui->timeDisplay->setPalette(p);
     this->update();
+}
+
+void MainWindow::applyFont(const QFont &font, int size)
+{
+    QFont clockFont(font);
+    clockFont.setPointSize(size);
+    ui->timeDisplay->setFont(clockFont);
 }
 
 void MainWindow::showPreferences()
@@ -182,17 +209,14 @@ void MainWindow::showPreferences()
 
 void MainWindow::changeFontSize(int size)
 {
-    QSettings settings;
-    QFont font(settings.value("Font").toString());
-    font.setPointSize(size);
-    ui->timeDisplay->setFont(font);
+    m_fontSize = size;
+    applyFont(QFont(m_fontFamily), m_fontSize);
 }
 
 void MainWindow::onFontChanged(QFont f)
 {
-    QSettings settings;
-    f.setPointSize(settings.value("FontSize").toInt());
-    ui->timeDisplay->setFont(f);
+    m_fontFamily = f.family();
+    applyFont(f, m_fontSize);
 }
 
 void MainWindow::onColorChanged(int color)
@@ -202,28 +226,25 @@ void MainWindow::onColorChanged(int color)
 
 void MainWindow::onOpacityChanged(int opacity)
 {
-    qreal op = static_cast<qreal>(opacity) /100.0;
-    QPalette p = ui->timeDisplay->palette();
-    QColor c = p.color(QPalette::Foreground);
-    c.setAlphaF(op);
-    p.setColor(QPalette::Foreground, c);
-    ui->timeDisplay->setPalette(p);
-    this->update();
+    m_opacity = opacity;
+    applyColours();
 }
 
 void MainWindow::updatePreferences()
 {
     QSettings settings;
-    QFont font(settings.value("Font").toString());
-    font.setPointSize(settings.value("FontSize").toInt());
-    ui->timeDisplay->setFont(font);
+    m_fontFamily = settings.value(QStringLiteral("Font"), QApplication::font().family()).toString();
+    m_fontSize = settings.value(QStringLiteral("FontSize"), 32).toInt();
+    if (m_fontSize <= 0)
+        m_fontSize = 32;
+    QFont font(m_fontFamily);
+    applyFont(font, m_fontSize);
 
-    int colour = settings.value("Colour").toInt();
+    int colour = settings.value(QStringLiteral("Colour"), 7).toInt();
     setColour(colour);
 
-    //qreal opac = settings.value("Opacity").toReal();
-    int opacity = static_cast<int>(settings.value("Opacity").toReal() * 100);
-    //int opacity = static_cast<int>(opac * 100);
-    onOpacityChanged(opacity);
+    qreal opacity = settings.value(QStringLiteral("Opacity"), 1.0).toReal();
+    onOpacityChanged(qBound(0, qRound(opacity * 100), 100));
 
+    updateTime();
 }

@@ -2,6 +2,7 @@
 #define PREFRENCES_H
 
 #include <QDialog>
+#include <QFont>
 
 namespace Ui {
 class prefrences;
