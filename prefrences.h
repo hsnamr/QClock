@@ -19,7 +19,6 @@ public:
 signals:
     void fontValueChanged(int size);
     void fontChanged(const QFont &f);
-    void colorChanged(int color);
     void opacityValueChanged(int opacity);
 
 private:

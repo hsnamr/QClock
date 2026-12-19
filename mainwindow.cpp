@@ -10,29 +10,15 @@
 #include<QAction>
 #include<QApplication>
 #include<QCloseEvent>
+#include<QColor>
 #include<QFont>
 #include<QIcon>
 #include<QMenu>
 #include<QMenuBar>
+#include<QPalette>
 #include<QSettings>
 #include<QTime>
 #include<QTimer>
-
-namespace {
-QColor colourFromIndex(int colour)
-{
-    switch (colour) {
-        case 0: return Qt::black;
-        case 1: return Qt::red;
-        case 2: return Qt::blue;
-        case 3: return Qt::green;
-        case 4: return Qt::yellow;
-        case 5: return QColor(62, 0, 174);
-        case 6: return Qt::white;
-        default: return QApplication::palette().color(QPalette::WindowText);
-    }
-}
-}
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -186,15 +172,9 @@ void MainWindow::closeEvent(QCloseEvent *e)
     qApp->quit();
 }
 
-void MainWindow::setColour(int colour)
+void MainWindow::applyOpacity()
 {
-    m_colourIndex = colour;
-    applyColours();
-}
-
-void MainWindow::applyColours()
-{
-    QColor colour = colourFromIndex(m_colourIndex);
+    QColor colour = QApplication::palette().color(QPalette::WindowText);
     colour.setAlphaF(qBound(0, m_opacity, 100) / 100.0);
 
     QPalette p = ui->timeDisplay->palette();
@@ -216,7 +196,6 @@ void MainWindow::showPreferences()
 
     connect(&p, SIGNAL(fontValueChanged(int)), this, SLOT(changeFontSize(int)));
     connect(&p, SIGNAL(fontChanged(QFont)), this, SLOT(onFontChanged(QFont)));
-    connect(&p, &prefrences::colorChanged, this, &MainWindow::onColorChanged);
     connect(&p, &prefrences::opacityValueChanged, this, &MainWindow::onOpacityChanged);
 
     p.exec();
@@ -235,15 +214,10 @@ void MainWindow::onFontChanged(QFont f)
     applyFont(f, m_fontSize);
 }
 
-void MainWindow::onColorChanged(int color)
-{
-    setColour(color);
-}
-
 void MainWindow::onOpacityChanged(int opacity)
 {
     m_opacity = opacity;
-    applyColours();
+    applyOpacity();
 }
 
 void MainWindow::updatePreferences()
@@ -255,9 +229,6 @@ void MainWindow::updatePreferences()
         m_fontSize = 32;
     QFont font(m_fontFamily);
     applyFont(font, m_fontSize);
-
-    int colour = settings.value(QStringLiteral("Colour"), 7).toInt();
-    setColour(colour);
 
     qreal opacity = settings.value(QStringLiteral("Opacity"), 1.0).toReal();
     onOpacityChanged(qBound(0, qRound(opacity * 100), 100));

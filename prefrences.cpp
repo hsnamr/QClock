@@ -3,8 +3,6 @@
 
 #include<QApplication>
 #include<QSettings>
-#include<QDebug>
-#include<QColorDialog>
 
 prefrences::prefrences(QWidget *parent) :
     QDialog(parent),
@@ -15,8 +13,6 @@ prefrences::prefrences(QWidget *parent) :
     loadSettings();
 
     connect(ui->buttonBox, &QDialogButtonBox::accepted, this, &prefrences::onAccepted);
-    connect(ui->colorSelect, static_cast<void (QComboBox::*)(int)>(&QComboBox::currentIndexChanged),
-            this, &prefrences::colorChanged);
     connect(ui->fontComboBox, &QFontComboBox::currentFontChanged, this, &prefrences::fontChanged);
     connect(ui->fontSizeSpinBox,static_cast<void (QSpinBox::*)(int)>(&QSpinBox::valueChanged),
             this, &prefrences::fontValueChanged);
@@ -31,7 +27,6 @@ prefrences::~prefrences()
 void prefrences::loadSettings()
 {
     QSettings settings;
-    ui->colorSelect->setCurrentIndex(settings.value(QStringLiteral("Colour"), 7).toInt());
     ui->timeFormatSelect->setCurrentIndex(settings.value(QStringLiteral("TimeFormat"), 1).toInt());
     ui->showSecondsCheckBox->setChecked(settings.value(QStringLiteral("ShowSeconds"), false).toBool());
     ui->showTrayIconCheckBox->setChecked(settings.value(QStringLiteral("ShowTrayIcon"), false).toBool());
@@ -45,7 +40,6 @@ void prefrences::loadSettings()
 void prefrences::onAccepted()
 {
     QSettings settings;
-    settings.setValue("Colour", ui->colorSelect->currentIndex());
     settings.setValue("TimeFormat", ui->timeFormatSelect->currentIndex());
     settings.setValue("ShowSeconds", ui->showSecondsCheckBox->isChecked());
     settings.setValue("ShowTrayIcon", ui->showTrayIconCheckBox->isChecked());

@@ -27,7 +27,6 @@ private slots:
     void showPreferences();
     void changeFontSize(int size);
     void onFontChanged(QFont f);
-    void onColorChanged(int);
     void onOpacityChanged(int);
 
 protected:
@@ -44,14 +43,12 @@ private:
 
     QString m_fontFamily;
     int m_fontSize = 32;
-    int m_colourIndex = 7;
     int m_opacity = 100;
 
     void createMenus();
     void createTrayMenu();
     void updateTrayIcon();
-    void setColour(int colour);
-    void applyColours();
+    void applyOpacity();
     void applyFont(const QFont &font, int size);
     void updatePreferences();
 };
