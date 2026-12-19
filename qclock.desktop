@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Clock
+Name=QClock
 Comment=Clock with countdown timer and world clocks
 Exec=qclock
 Icon=qclock

@@ -87,7 +87,7 @@ void MainWindow::createTrayMenu()
     //add tray icon
     trayicon = new QSystemTrayIcon(this);
     trayicon->setIcon(qclockIcon());
-    trayicon->setToolTip(tr("Clock"));
+    trayicon->setToolTip(tr("QClock"));
     //tray icon menu
     trayIconMenu = new QMenu(this);
     //create the actions

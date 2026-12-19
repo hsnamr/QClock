@@ -1,5 +1,5 @@
-# A simple clock widget in Qt
-A small clock application with a countdown timer, made for LXQt/Qt.
+# QClock
+A small Qt clock application with a countdown timer, made for LXQt/Qt.
 
 ### Features:
 
@@ -25,12 +25,12 @@ A small clock application with a countdown timer, made for LXQt/Qt.
 For current LXQt (Qt 6):
 ```
 qmake6 && make
-./clock
+./qclock
 ```
 On systems with Qt 5:
 ```
 qmake && make
-./clock
+./qclock
 ```
 
 ## Installing
@@ -67,4 +67,4 @@ cd qclock-1.0.0
 sudo ./install.sh /usr/local       # install system-wide
 ```
 
-After installing a package, launch **Clock** from the application menu or run `qclock`.
+After installing a package, launch **QClock** from the application menu or run `qclock`.

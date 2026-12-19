@@ -10,7 +10,10 @@ int main(int argc, char *argv[])
     QApplication a(argc, argv);
 
     a.setOrganizationName(QString("Code Buffer"));
+    // Keep the application name for QSettings compatibility; QClock is the
+    // user-facing display name.
     a.setApplicationName("Clock Widget");
+    a.setApplicationDisplayName(QStringLiteral("QClock"));
     a.setWindowIcon(qclockIcon());
 
     MainWindow w;
