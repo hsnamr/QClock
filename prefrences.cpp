@@ -34,6 +34,7 @@ void prefrences::loadSettings()
     ui->colorSelect->setCurrentIndex(settings.value(QStringLiteral("Colour"), 7).toInt());
     ui->timeFormatSelect->setCurrentIndex(settings.value(QStringLiteral("TimeFormat"), 1).toInt());
     ui->showSecondsCheckBox->setChecked(settings.value(QStringLiteral("ShowSeconds"), false).toBool());
+    ui->showTrayIconCheckBox->setChecked(settings.value(QStringLiteral("ShowTrayIcon"), false).toBool());
     QFont font(settings.value(QStringLiteral("Font"), QApplication::font().family()).toString());
     ui->fontComboBox->setCurrentFont(font);
     ui->fontSizeSpinBox->setValue(settings.value(QStringLiteral("FontSize"), 32).toInt());
@@ -47,6 +48,7 @@ void prefrences::onAccepted()
     settings.setValue("Colour", ui->colorSelect->currentIndex());
     settings.setValue("TimeFormat", ui->timeFormatSelect->currentIndex());
     settings.setValue("ShowSeconds", ui->showSecondsCheckBox->isChecked());
+    settings.setValue("ShowTrayIcon", ui->showTrayIconCheckBox->isChecked());
     settings.setValue("Font", ui->fontComboBox->currentFont().toString());
     settings.setValue("FontSize", ui->fontSizeSpinBox->value());
     qreal opacity = static_cast<qreal>(ui->opacitySlider->value());

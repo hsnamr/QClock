@@ -49,6 +49,7 @@ private:
 
     void createMenus();
     void createTrayMenu();
+    void updateTrayIcon();
     void setColour(int colour);
     void applyColours();
     void applyFont(const QFont &font, int size);

@@ -17,6 +17,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 
 SOURCES += \
     main.cpp \
+    appicon.cpp \
     mainwindow.cpp \
     prefrences.cpp \
     countdowntimer.cpp \
@@ -26,6 +27,7 @@ SOURCES += \
     soundplayer.cpp
 
 HEADERS += \
+    appicon.h \
     mainwindow.h \
     prefrences.h \
     countdowntimer.h \

@@ -10,7 +10,7 @@ A small clock application with a countdown timer, made for LXQt/Qt.
 -   Timer with hours/minutes/seconds, Start / Pause / Resume / Reset
 -   Shows remaining time and the time the timer will go off (e.g. `05:00 · Ends at 18:23`) unless paused
 -   Optional chime when the timer finishes (checkbox on the Timer tab); plays a bundled WAV through `paplay`, `pw-play`, `aplay`, or `ffplay`, falling back to the system beep
--   Tray notification when the timer finishes
+-   Optional system tray icon (off by default; enable in Settings → Preferences... → Show system tray icon), with timer-finished notifications when enabled
 -   Timer keeps running when you switch tabs or minimize the window
 -   Can change color/ font/ font size / opacity
 -   Can switch between 12/24h Time format
@@ -19,7 +19,7 @@ A small clock application with a countdown timer, made for LXQt/Qt.
 
 -   Open the **Clock** tab to see the current time. Use **Add City...** to add world clocks and **Remove** to delete one.
 -   Open the **Timer** tab, set a duration and press **Start**.
--   Use **Settings → Preferences...** to change the clock font, color, opacity, time format, and show/hide seconds.
+-   Use **Settings → Preferences...** to change the clock font, color, opacity, time format, show/hide seconds, and enable the system tray icon.
 
 ## Compiling
 For current LXQt (Qt 6):

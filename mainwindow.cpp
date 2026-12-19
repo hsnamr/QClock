@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "appicon.h"
 #include "prefrences.h"
 #include "countdowntimer.h"
 #include "timerwidget.h"
@@ -39,7 +40,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
 
-    setWindowIcon(QIcon(QStringLiteral(":/icon.png")));
+    setWindowIcon(qclockIcon());
 
     QSettings settings;
     restoreGeometry(settings.value(QStringLiteral("WindowGeometry")).toByteArray());
@@ -58,7 +59,7 @@ MainWindow::MainWindow(QWidget *parent)
         if (settings.value(QStringLiteral("PlaySound"), true).toBool())
             SoundPlayer::playTimerFinished();
 
-        if (trayicon) {
+        if (trayicon && trayicon->isVisible()) {
             trayicon->showMessage(tr("Timer finished"),
                                   tr("Time's up!"),
                                   QSystemTrayIcon::Information,
@@ -67,7 +68,6 @@ MainWindow::MainWindow(QWidget *parent)
         QApplication::alert(this);
     });
 
-    createTrayMenu();
     updatePreferences();
 
     QTimer *timer = new QTimer(this);
@@ -95,10 +95,13 @@ void MainWindow::createMenus()
 
 void MainWindow::createTrayMenu()
 {
+    if (trayicon)
+        return;
+
     //add tray icon
-    QIcon icon(QStringLiteral(":/icon.png"));
     trayicon = new QSystemTrayIcon(this);
-    trayicon->setIcon(icon);
+    trayicon->setIcon(qclockIcon());
+    trayicon->setToolTip(tr("Clock"));
     //tray icon menu
     trayIconMenu = new QMenu(this);
     //create the actions
@@ -126,7 +129,20 @@ void MainWindow::createTrayMenu()
     trayIconMenu->addAction(quitAction);
     //add them to the tray
     trayicon->setContextMenu(trayIconMenu);
-    trayicon->show();
+}
+
+void MainWindow::updateTrayIcon()
+{
+    QSettings settings;
+    const bool showTrayIcon = settings.value(QStringLiteral("ShowTrayIcon"), false).toBool();
+
+    if (showTrayIcon) {
+        if (!trayicon)
+            createTrayMenu();
+        trayicon->show();
+    } else if (trayicon) {
+        trayicon->hide();
+    }
 }
 
 void MainWindow::updateTime()
@@ -246,5 +262,6 @@ void MainWindow::updatePreferences()
     qreal opacity = settings.value(QStringLiteral("Opacity"), 1.0).toReal();
     onOpacityChanged(qBound(0, qRound(opacity * 100), 100));
 
+    updateTrayIcon();
     updateTime();
 }

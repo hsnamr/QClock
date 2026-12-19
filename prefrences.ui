@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>362</width>
-    <height>218</height>
+    <height>250</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -109,6 +109,20 @@
    </item>
    <item row="3" column="1">
     <widget class="QFontComboBox" name="fontComboBox"/>
+   </item>
+   <item row="4" column="0">
+    <widget class="QLabel" name="trayIconLabel">
+     <property name="text">
+      <string>Tray Icon</string>
+     </property>
+    </widget>
+   </item>
+   <item row="4" column="1">
+    <widget class="QCheckBox" name="showTrayIconCheckBox">
+     <property name="text">
+      <string>Show system tray icon</string>
+     </property>
+    </widget>
    </item>
    <item row="5" column="0">
     <widget class="QLabel" name="fontSizeLabel">

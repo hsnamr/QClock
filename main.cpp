@@ -1,3 +1,4 @@
+#include "appicon.h"
 #include "mainwindow.h"
 
 #include <QApplication>
@@ -10,6 +11,7 @@ int main(int argc, char *argv[])
 
     a.setOrganizationName(QString("Code Buffer"));
     a.setApplicationName("Clock Widget");
+    a.setWindowIcon(qclockIcon());
 
     MainWindow w;
     w.show();
