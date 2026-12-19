@@ -33,9 +33,38 @@ qmake && make
 ./clock
 ```
 
-## Installing the package
-A prebuilt Debian package for amd64 is available in `dist/`:
+## Installing
+
+Prebuilt packages for version 1.0.0 are available in `dist/`.
+
+### Debian / Ubuntu
+
 ```
 sudo apt install ./dist/qclock_1.0.0-1_amd64.deb
 ```
-Then launch **Clock** from the application menu or run `qclock`.
+
+### Fedora
+
+```
+sudo dnf install ./dist/qclock-1.0.0-1.fc45.x86_64.rpm
+```
+
+### Arch Linux
+
+```
+sudo pacman -U ./dist/qclock-1.0.0-1-x86_64.pkg.tar.zst
+```
+
+### Distro-neutral tarball
+
+`dist/qclock-1.0.0-linux-x86_64.tar.gz` requires the Qt 6 runtime libraries (Qt 6.8 or newer), glibc 2.34 or newer, and an X11 or Wayland desktop session.
+
+```
+tar -xzf dist/qclock-1.0.0-linux-x86_64.tar.gz
+cd qclock-1.0.0
+./bin/qclock                       # run directly
+./install.sh                       # install for the current user in ~/.local
+sudo ./install.sh /usr/local       # install system-wide
+```
+
+After installing a package, launch **Clock** from the application menu or run `qclock`.
