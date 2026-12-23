@@ -9,6 +9,9 @@ QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
 
+class Alarm;
+class AlarmManager;
+class AlarmWidget;
 class CountdownTimer;
 class TimerWidget;
 class WorldClockWidget;
@@ -28,6 +31,7 @@ private slots:
     void changeFontSize(int size);
     void onFontChanged(QFont f);
     void onOpacityChanged(int);
+    void onAlarmTriggered(const Alarm &alarm);
 
 protected:
     void closeEvent(QCloseEvent *);
@@ -40,6 +44,7 @@ private:
     CountdownTimer *m_countdown = nullptr;
     TimerWidget *m_timerWidget = nullptr;
     WorldClockWidget *m_worldClock = nullptr;
+    AlarmWidget *m_alarmWidget = nullptr;
 
     QString m_fontFamily;
     int m_fontSize = 32;

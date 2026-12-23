@@ -1,5 +1,8 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "alarm.h"
+#include "alarmmanager.h"
+#include "alarmwidget.h"
 #include "appicon.h"
 #include "prefrences.h"
 #include "countdowntimer.h"
@@ -39,6 +42,12 @@ MainWindow::MainWindow(QWidget *parent)
     m_countdown = new CountdownTimer(this);
     m_timerWidget = new TimerWidget(m_countdown, this);
     ui->tabWidget->addTab(m_timerWidget, tr("Timer"));
+
+    m_alarmWidget = new AlarmWidget(this);
+    ui->tabWidget->addTab(m_alarmWidget, tr("Alarms"));
+
+    connect(&AlarmManager::instance(), &AlarmManager::alarmTriggered,
+            this, &MainWindow::onAlarmTriggered);
 
     connect(m_countdown, &CountdownTimer::finished, this, [this]() {
         QSettings settings;
@@ -162,6 +171,21 @@ void MainWindow::showTimer()
     raise();
     activateWindow();
     ui->tabWidget->setCurrentWidget(m_timerWidget);
+}
+
+void MainWindow::onAlarmTriggered(const Alarm &alarm)
+{
+    QSettings settings;
+    if (alarm.isPlaySound() && settings.value(QStringLiteral("PlaySound"), true).toBool())
+        SoundPlayer::playTimerFinished();
+
+    if (trayicon && trayicon->isVisible()) {
+        trayicon->showMessage(tr("Alarm"),
+                              alarm.label().isEmpty() ? tr("Time's up!") : alarm.label(),
+                              QSystemTrayIcon::Information,
+                              5000);
+    }
+    QApplication::alert(this);
 }
 
 void MainWindow::closeEvent(QCloseEvent *e)

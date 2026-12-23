@@ -26,7 +26,11 @@ SOURCES += \
     timerwidget.cpp \
     worldclockwidget.cpp \
     timezonedialog.cpp \
-    soundplayer.cpp
+    soundplayer.cpp \
+    alarm.cpp \
+    alarmmanager.cpp \
+    alarmdialog.cpp \
+    alarmwidget.cpp
 
 HEADERS += \
     appicon.h \
@@ -36,7 +40,11 @@ HEADERS += \
     timerwidget.h \
     worldclockwidget.h \
     timezonedialog.h \
-    soundplayer.h
+    soundplayer.h \
+    alarm.h \
+    alarmmanager.h \
+    alarmdialog.h \
+    alarmwidget.h
 
 FORMS += \
     mainwindow.ui \
