@@ -105,7 +105,12 @@ void AlarmClient::startDaemonIfNeeded()
     m_lastDaemonStartMs = now;
 
     QProcess process;
-    process.setProgram(QCoreApplication::applicationFilePath());
+    // When running as an AppImage, launch the daemon through the AppImage
+    // itself so it gets its own mount and survives after the GUI exits.
+    const QString appImage = qEnvironmentVariable("APPIMAGE");
+    process.setProgram(appImage.isEmpty()
+                           ? QCoreApplication::applicationFilePath()
+                           : appImage);
     process.setArguments(QStringList() << QStringLiteral("--daemon"));
     process.startDetached();
 }
