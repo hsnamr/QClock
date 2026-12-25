@@ -1,6 +1,7 @@
 #include "soundplayer.h"
 
 #include <QApplication>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QProcess>
@@ -65,6 +66,7 @@ void SoundPlayer::playTimerFinished()
     }
 
     // Fall back to the system bell if no audio player could be started.
-    if (!started)
+    // The alarm daemon uses QCoreApplication, which has no GUI beep.
+    if (!started && qobject_cast<QApplication *>(QCoreApplication::instance()))
         QApplication::beep();
 }

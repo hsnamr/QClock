@@ -1,5 +1,5 @@
 #include "alarmwidget.h"
-#include "alarmmanager.h"
+#include "alarmclient.h"
 #include "alarmdialog.h"
 
 #include <QCheckBox>
@@ -48,7 +48,7 @@ AlarmWidget::AlarmWidget(QWidget *parent)
     outer->addWidget(m_table, 1);
 
     connect(m_addButton, &QPushButton::clicked, this, &AlarmWidget::addAlarm);
-    connect(&AlarmManager::instance(), &AlarmManager::alarmsChanged, this, &AlarmWidget::refresh);
+    connect(&AlarmClient::instance(), &AlarmClient::alarmsChanged, this, &AlarmWidget::refresh);
 
     rebuildTable();
 }
@@ -64,18 +64,18 @@ void AlarmWidget::addAlarm()
     AlarmDialog dialog(Alarm::defaultAlarm(), this);
     if (dialog.exec() != QDialog::Accepted)
         return;
-    AlarmManager::instance().addAlarm(dialog.alarm());
+    AlarmClient::instance().addAlarm(dialog.alarm());
 }
 
 void AlarmWidget::editAlarmById(const QString &id)
 {
-    const Alarm alarm = AlarmManager::instance().findAlarm(id);
+    const Alarm alarm = AlarmClient::instance().findAlarm(id);
     AlarmDialog dialog(alarm, this);
     if (dialog.exec() != QDialog::Accepted)
         return;
     Alarm updated = dialog.alarm();
     updated.setId(id);
-    AlarmManager::instance().updateAlarm(updated);
+    AlarmClient::instance().updateAlarm(updated);
 }
 
 void AlarmWidget::refresh()
@@ -106,7 +106,7 @@ QString AlarmWidget::daysText(const QList<int> &days) const
 
 void AlarmWidget::rebuildTable()
 {
-    const QList<Alarm> alarms = AlarmManager::instance().alarms();
+    const QList<Alarm> alarms = AlarmClient::instance().alarms();
     m_table->setRowCount(alarms.size());
 
     for (int i = 0; i < alarms.size(); ++i)
@@ -125,7 +125,7 @@ void AlarmWidget::rebuildTable()
 
 void AlarmWidget::updateRow(int row)
 {
-    const QList<Alarm> alarms = AlarmManager::instance().alarms();
+    const QList<Alarm> alarms = AlarmClient::instance().alarms();
     if (row < 0 || row >= alarms.size())
         return;
     const Alarm &alarm = alarms.at(row);
@@ -146,7 +146,7 @@ void AlarmWidget::updateRow(int row)
     auto *onCheck = new QCheckBox(m_table);
     onCheck->setChecked(alarm.isEnabled());
     connect(onCheck, &QCheckBox::toggled, this, [this, id = alarm.id()](bool checked) {
-        AlarmManager::instance().setAlarmEnabled(id, checked);
+        AlarmClient::instance().setAlarmEnabled(id, checked);
     });
     m_table->setCellWidget(row, 3, onCheck);
 
@@ -160,7 +160,7 @@ void AlarmWidget::updateRow(int row)
     auto *deleteButton = new QPushButton(tr("Delete"), m_table);
     deleteButton->setAutoDefault(false);
     connect(deleteButton, &QPushButton::clicked, this, [this, id = alarm.id()]() {
-        AlarmManager::instance().removeAlarm(id);
+        AlarmClient::instance().removeAlarm(id);
     });
     m_table->setCellWidget(row, 5, deleteButton);
 }

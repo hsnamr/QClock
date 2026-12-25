@@ -2,6 +2,7 @@
 #define ALARMMANAGER_H
 
 #include <QDate>
+#include <QDateTime>
 #include <QObject>
 #include <QSet>
 #include <QTimer>
@@ -9,14 +10,16 @@
 
 class Alarm;
 
-// Holds the list of alarms and checks every second whether one is due.
-// Alarms are persisted in QSettings so they survive restarts.
+// Holds the list of alarms and checks periodically whether one is due.
+// Alarms are persisted in QSettings so they survive restarts. This class
+// lives in the background alarm daemon; the GUI talks to it over IPC.
 class AlarmManager : public QObject
 {
     Q_OBJECT
 
 public:
-    static AlarmManager &instance();
+    explicit AlarmManager(QObject *parent = nullptr);
+    ~AlarmManager();
 
     QList<Alarm> alarms() const;
     Alarm findAlarm(const QString &id) const;
@@ -31,10 +34,8 @@ signals:
     void alarmsChanged();
 
 private:
-    explicit AlarmManager(QObject *parent = nullptr);
-    ~AlarmManager();
-
     void checkAlarms();
+    void triggerAlarmsForMinute(const QDateTime &minute);
     void load();
     void save();
 
@@ -42,6 +43,7 @@ private:
     QTimer m_checkTimer;
     QSet<QString> m_firedToday;
     QDate m_lastDate;
+    QDateTime m_lastMinute;
 };
 
 #endif // ALARMMANAGER_H

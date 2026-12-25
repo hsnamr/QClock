@@ -2,6 +2,7 @@
 #define ALARM_H
 
 #include <QDateTime>
+#include <QJsonObject>
 #include <QList>
 #include <QUuid>
 #include <QTime>
@@ -35,6 +36,9 @@ public:
 
     // Returns true if this alarm should fire at the given moment.
     bool isActive(const QDateTime &now) const;
+
+    QJsonObject toJson() const;
+    static Alarm fromJson(const QJsonObject &object);
 
     static Alarm defaultAlarm();
 

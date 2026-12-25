@@ -10,7 +10,6 @@ namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
 
 class Alarm;
-class AlarmManager;
 class AlarmWidget;
 class CountdownTimer;
 class TimerWidget;

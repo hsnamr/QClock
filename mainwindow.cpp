@@ -1,7 +1,7 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "alarm.h"
-#include "alarmmanager.h"
+#include "alarmclient.h"
 #include "alarmwidget.h"
 #include "appicon.h"
 #include "prefrences.h"
@@ -46,7 +46,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_alarmWidget = new AlarmWidget(this);
     ui->tabWidget->addTab(m_alarmWidget, tr("Alarms"));
 
-    connect(&AlarmManager::instance(), &AlarmManager::alarmTriggered,
+    connect(&AlarmClient::instance(), &AlarmClient::alarmTriggered,
             this, &MainWindow::onAlarmTriggered);
 
     connect(m_countdown, &CountdownTimer::finished, this, [this]() {
@@ -175,16 +175,9 @@ void MainWindow::showTimer()
 
 void MainWindow::onAlarmTriggered(const Alarm &alarm)
 {
-    QSettings settings;
-    if (alarm.isPlaySound() && settings.value(QStringLiteral("PlaySound"), true).toBool())
-        SoundPlayer::playTimerFinished();
-
-    if (trayicon && trayicon->isVisible()) {
-        trayicon->showMessage(tr("Alarm"),
-                              alarm.label().isEmpty() ? tr("Time's up!") : alarm.label(),
-                              QSystemTrayIcon::Information,
-                              5000);
-    }
+    Q_UNUSED(alarm);
+    // Sound and desktop notifications are handled by the alarm daemon; just
+    // draw attention to the window if it is open.
     QApplication::alert(this);
 }
 

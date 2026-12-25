@@ -5,21 +5,19 @@
 #include <QSettings>
 #include <QVariant>
 
-AlarmManager &AlarmManager::instance()
-{
-    static AlarmManager inst;
-    return inst;
-}
-
 AlarmManager::AlarmManager(QObject *parent)
     : QObject(parent)
 {
+    load();
+
+    const QDateTime now = QDateTime::currentDateTime();
+    m_lastMinute = QDateTime(now.date(), QTime(now.time().hour(), now.time().minute()));
+    m_lastDate = now.date();
+
     m_checkTimer.setInterval(1000);
     m_checkTimer.setTimerType(Qt::PreciseTimer);
     connect(&m_checkTimer, &QTimer::timeout, this, &AlarmManager::checkAlarms);
     m_checkTimer.start();
-
-    load();
 }
 
 AlarmManager::~AlarmManager()
@@ -84,29 +82,49 @@ void AlarmManager::setAlarmEnabled(const QString &id, bool enabled)
     }
 }
 
-void AlarmManager::checkAlarms()
+void AlarmManager::triggerAlarmsForMinute(const QDateTime &minute)
 {
-    const QDateTime now = QDateTime::currentDateTime();
-    const QDate today = now.date();
-
-    // Forget which alarms already fired once a new day starts.
-    if (today != m_lastDate) {
+    if (minute.date() != m_lastDate) {
         m_firedToday.clear();
-        m_lastDate = today;
+        m_lastDate = minute.date();
     }
 
-    // Only evaluate once per minute, at the first second of the minute.
-    if (now.time().second() != 0)
-        return;
-
     for (const Alarm &alarm : m_alarms) {
-        if (!alarm.isActive(now))
+        if (!alarm.isActive(minute))
             continue;
         if (m_firedToday.contains(alarm.id()))
             continue;
         m_firedToday.insert(alarm.id());
         emit alarmTriggered(alarm);
     }
+}
+
+void AlarmManager::checkAlarms()
+{
+    const QDateTime now = QDateTime::currentDateTime();
+    const QDateTime currentMinute(now.date(), QTime(now.time().hour(), now.time().minute()));
+
+    if (!m_lastMinute.isValid() || currentMinute < m_lastMinute) {
+        // First run or the system clock moved backwards; restart tracking
+        // from the current minute instead of stalling until it catches up.
+        m_lastMinute = currentMinute;
+        return;
+    }
+    if (currentMinute == m_lastMinute)
+        return;
+
+    // Evaluate every minute since the last check so alarms still fire after
+    // the process was suspended. Limit catch-up to the last 24 hours.
+    QDateTime minute = m_lastMinute.addSecs(60);
+    const QDateTime earliest = currentMinute.addSecs(-24 * 60 * 60);
+    if (minute < earliest)
+        minute = earliest;
+
+    while (minute <= currentMinute) {
+        triggerAlarmsForMinute(minute);
+        minute = minute.addSecs(60);
+    }
+    m_lastMinute = currentMinute;
 }
 
 void AlarmManager::load()

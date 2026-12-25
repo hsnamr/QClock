@@ -1,4 +1,4 @@
-QT       += core gui
+QT       += core gui network
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -29,6 +29,8 @@ SOURCES += \
     soundplayer.cpp \
     alarm.cpp \
     alarmmanager.cpp \
+    alarmclient.cpp \
+    alarmdaemon.cpp \
     alarmdialog.cpp \
     alarmwidget.cpp
 
@@ -42,7 +44,10 @@ HEADERS += \
     timezonedialog.h \
     soundplayer.h \
     alarm.h \
+    alarmipc.h \
     alarmmanager.h \
+    alarmclient.h \
+    alarmdaemon.h \
     alarmdialog.h \
     alarmwidget.h
 

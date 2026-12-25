@@ -9,6 +9,7 @@ A small Qt clock application with a countdown timer, made for LXQt/Qt.
 -   World clocks: add cities/time zones with a searchable picker and remove them individually; the list is saved between runs
 -   Timer with hours/minutes/seconds, Start / Pause / Resume / Reset
 -   Alarms: add, edit, enable/disable, and delete alarms with a label, optional days of the week, and optional sound; the list is saved between runs
+-   Alarms keep working after the QClock window is closed: a background alarm daemon is started at login (via XDG autostart) and launched on demand by QClock if needed; sound and desktop notifications (`notify-send`) are handled by the daemon
 -   Shows remaining time and the time the timer will go off (e.g. `05:00 · Ends at 18:23`) unless paused
 -   Optional chime when the timer finishes (checkbox on the Timer tab); plays a bundled WAV through `paplay`, `pw-play`, `aplay`, or `ffplay`, falling back to the system beep
 -   Optional system tray icon (off by default; enable in Settings → Preferences... → Show system tray icon), with timer-finished notifications when enabled
@@ -69,4 +70,4 @@ cd qclock-1.0.0
 sudo ./install.sh /usr/local       # install system-wide
 ```
 
-After installing a package, launch **QClock** from the application menu or run `qclock`.
+After installing a package, launch **QClock** from the application menu or run `qclock`. The alarm daemon (`qclock --daemon`) is registered for login autostart; QClock will also start it automatically if it is not running yet.
