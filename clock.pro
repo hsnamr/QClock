@@ -18,45 +18,45 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
-    main.cpp \
-    appicon.cpp \
-    mainwindow.cpp \
-    prefrences.cpp \
-    countdowntimer.cpp \
-    timerwidget.cpp \
-    worldclockwidget.cpp \
-    timezonedialog.cpp \
-    soundplayer.cpp \
-    alarm.cpp \
-    alarmmanager.cpp \
-    alarmclient.cpp \
-    alarmdaemon.cpp \
-    alarmdialog.cpp \
-    alarmwidget.cpp
+    src/main.cpp \
+    src/appicon.cpp \
+    src/mainwindow.cpp \
+    src/prefrences.cpp \
+    src/countdowntimer.cpp \
+    src/timerwidget.cpp \
+    src/worldclockwidget.cpp \
+    src/timezonedialog.cpp \
+    src/soundplayer.cpp \
+    src/alarm.cpp \
+    src/alarmmanager.cpp \
+    src/alarmclient.cpp \
+    src/alarmdaemon.cpp \
+    src/alarmdialog.cpp \
+    src/alarmwidget.cpp
 
 HEADERS += \
-    appicon.h \
-    mainwindow.h \
-    prefrences.h \
-    countdowntimer.h \
-    timerwidget.h \
-    worldclockwidget.h \
-    timezonedialog.h \
-    soundplayer.h \
-    alarm.h \
-    alarmipc.h \
-    alarmmanager.h \
-    alarmclient.h \
-    alarmdaemon.h \
-    alarmdialog.h \
-    alarmwidget.h
+    src/appicon.h \
+    src/mainwindow.h \
+    src/prefrences.h \
+    src/countdowntimer.h \
+    src/timerwidget.h \
+    src/worldclockwidget.h \
+    src/timezonedialog.h \
+    src/soundplayer.h \
+    src/alarm.h \
+    src/alarmipc.h \
+    src/alarmmanager.h \
+    src/alarmclient.h \
+    src/alarmdaemon.h \
+    src/alarmdialog.h \
+    src/alarmwidget.h
 
 FORMS += \
-    mainwindow.ui \
-    prefrences.ui
+    src/mainwindow.ui \
+    src/prefrences.ui
 
 RESOURCES += \
-    clock.qrc
+    src/clock.qrc
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
